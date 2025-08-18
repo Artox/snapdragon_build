@@ -119,9 +119,9 @@ function do_build_debian() {
 		# bootstrap a first-stage rootfs
 		rm -rf stage1
 		fakeroot debootstrap --variant=minbase \
-			--arch=arm64 --components=main,contrib,non-free \
+			--arch=arm64 --components=main,contrib,non-free-firmware \
 			--foreign \
-			--include=apt-transport-https,busybox,ca-certificates,curl,e2fsprogs,ethtool,fdisk,i2c-tools,ifupdown,iputils-ping,isc-dhcp-client,iw,initramfs-tools,lm-sensors,localepurge,nano,net-tools,openssh-server,pciutils,psmisc,rfkill,sudo,systemd-boot-efi,systemd-ukify,systemd-sysv,tee-supplicant,tio,usbutils,wget,wpasupplicant,xterm,xz-utils \
+			--include=apt-transport-https,busybox,ca-certificates,curl,e2fsprogs,ethtool,fdisk,firmware-atheros,firmware-qcom-soc,i2c-tools,ifupdown,iputils-ping,isc-dhcp-client,iw,initramfs-tools,lm-sensors,localepurge,nano,net-tools,openssh-server,pciutils,psmisc,python3-cffi-backend,rfkill,sudo,systemd-boot-efi,systemd-ukify,systemd-sysv,tee-supplicant,tio,usbutils,wget,wpasupplicant,xterm,xz-utils \
 			${EXCLUDE} \
 			$DEBIAN_VERSION \
 			stage1 \
@@ -308,7 +308,17 @@ do_populate_rootfs() {
 		fi
 	done
 
-	# TODO: overlay / extra files
+	# overlay
+	cd $ROOTDIR/overlay/
+	for i in `find *`; do
+		if [ -d $i ]; then
+			e2mkdir -G 0 -O 0 $ROOTDIR/images/tmp/$ROOTFS.ext4:$i
+		fi
+		if [ -f $i ]; then
+			DIR=`dirname $i`
+			e2cp -G 0 -O 0 -p $ROOTDIR/overlay/$i $ROOTDIR/images/tmp/$ROOTFS.ext4:$DIR
+		fi
+	done
 
 	# check filesystem
 	e2fsck -fy $ROOTDIR/images/tmp/$ROOTFS.ext4

@@ -35,6 +35,6 @@ sudo -u $user git config --global user.email "noreply@example.com"
 cd /work
 # now run the build script as the build user, preserving config variables
 sudo \
-	--preserve-env=APTPROXY,ROOTFS_SIZE \
+	--preserve-env=DTB,EFI_SIZE,DISTRO,DEBIAN_VERSION,DEBIAN_ROOTFS_SIZE,APTPROXY \
 	-u $user \
 	./runme.sh
